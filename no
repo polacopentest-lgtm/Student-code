@@ -1,0 +1,34 @@
+$pasta = "C:\Users\NOME_DELE"
+$bkp   = "C:\Temp\bkp_dele_$(Get-Date -Format yyyyMMdd_HHmm)"
+New-Item -ItemType Directory -Path $bkp -Force | Out-Null
+
+# 1) Monta o registro dele (aborta se falhar)
+reg load HKU\ELE "$pasta\NTUSER.DAT"
+if ($LASTEXITCODE -ne 0) { Write-Host "Falhou ao montar. Ele ainda está logado?" -ForegroundColor Red; return }
+
+try {
+    # 2) Backup antes de mexer
+    reg export HKU\ELE\Printers "$bkp\printers_dele.reg" /y | Out-Null
+
+    # 3) Limpa conexões e configs de impressão do perfil dele
+    Remove-Item "Registry::HKEY_USERS\ELE\Printers\Connections"   -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item "Registry::HKEY_USERS\ELE\Printers\DevModePerUser" -Force -ErrorAction SilentlyContinue
+    Write-Host "Perfil limpo." -ForegroundColor Green
+}
+finally {
+    # 4) Sempre descarrega o hive, mesmo se der erro acima
+    [gc]::Collect(); Start-Sleep 2
+    reg unload HKU\ELE
+}
+
+# 5) Remove o driver suspeito (máquina inteira)
+Stop-Service Spooler -Force
+Start-Service Spooler
+Remove-PrinterDriver -Name "Lexmark Universal v2 PS3" -ErrorAction Continue
+
+# 6) Limpa a fila de impressão travada
+Stop-Service Spooler -Force
+Remove-Item "$env:SystemRoot\System32\spool\PRINTERS\*" -Force -ErrorAction SilentlyContinue
+Start-Service Spooler
+
+Write-Host "Pronto. Backup em $bkp. Peça para ele logar e testar." -ForegroundColor Cyan
