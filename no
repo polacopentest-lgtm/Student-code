@@ -78,3 +78,13 @@ Start-Service cryptsvc
 ============={{={{{{{{{{{{=≠≠==========
 
 Get-AuthenticodeSignature "C:\Windows\System32\spool\drivers\x64\3\PS5UI.DLL" | Select-Object Status
+
+
++@+@++#++@++@+@+@+++++++++@+@++@+@@+@+@
+
+Get-WindowsOptionalFeature -Online -FeatureName "Printing-Foundation-Features"
+DISM /Online /Remove-Capability /CapabilityName Print.Fax.Scan~~~~0.0.1.0
+DISM /Online /Add-Capability /CapabilityName Print.Fax.Scan~~~~0.0.1.0
+
+
+
