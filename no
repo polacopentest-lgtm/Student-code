@@ -54,3 +54,14 @@ Start-Service Spooler
 
 Get-Item "C:\Windows\System32\spool\drivers\x64\3\PSSUI.DLL" | Select-Object Name, Length, LastWriteTime
 Get-AuthenticodeSignature "C:\Windows\System32\spool\drivers\x64\3\PSSUI.DLL" | Select-Object Status, SignerCertificate
+
+
+jjjkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+
+
+Stop-Service cryptsvc -Force
+Rename-Item "C:\Windows\System32\catroot2" "catroot2.old"
+Start-Service cryptsvc
+
+DISM /Online /Cleanup-Image /RestoreHealth
+sfc /scannow
