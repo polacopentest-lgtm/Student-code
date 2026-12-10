@@ -72,3 +72,9 @@ Stop-Service cryptsvc -Force
 Remove-Item "C:\Windows\System32\catroot2.old" -Recurse -Force -ErrorAction SilentlyContinue
 Rename-Item "C:\Windows\System32\catroot2" "catroot2.old"
 Start-Service cryptsvc
+
+
+
+============={{={{{{{{{{{{=≠≠==========
+
+Get-AuthenticodeSignature "C:\Windows\System32\spool\drivers\x64\3\PS5UI.DLL" | Select-Object Status
