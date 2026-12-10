@@ -65,3 +65,10 @@ Start-Service cryptsvc
 
 DISM /Online /Cleanup-Image /RestoreHealth
 sfc /scannow
+
+hhhhhhahahahahhaahahahahahhahahahahahh
+
+Stop-Service cryptsvc -Force
+Remove-Item "C:\Windows\System32\catroot2.old" -Recurse -Force -ErrorAction SilentlyContinue
+Rename-Item "C:\Windows\System32\catroot2" "catroot2.old"
+Start-Service cryptsvc
