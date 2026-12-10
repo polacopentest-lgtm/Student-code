@@ -32,3 +32,19 @@ Remove-Item "$env:SystemRoot\System32\spool\PRINTERS\*" -Force -ErrorAction Sile
 Start-Service Spooler
 
 Write-Host "Pronto. Backup em $bkp. Peça para ele logar e testar." -ForegroundColor Cyan
+
+
+
+--_--_--_-_-_--_-_-_-_-_--_-_-_--__-_-_-__-__-__--_-_-_--___--_--_-_-_--_--_-_
+
+
+Stop-Service Spooler -Force
+
+# Veja o arquivo suspeito
+Get-Item "C:\Windows\System32\spool\DRIVERS\x64\3\PSSUI.DLL" | Select-Object Name, Length, LastWriteTime, VersionInfo
+
+# Mova (não apague ainda) pra backup
+New-Item -ItemType Directory -Path C:\Temp\driverbkp -Force | Out-Null
+Move-Item "C:\Windows\System32\spool\DRIVERS\x64\3\PSSUI.DLL" "C:\Temp\driverbkp\PSSUI.DLL.bak"
+
+Start-Service Spooler
