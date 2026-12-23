@@ -329,3 +329,9 @@ Ai tem o Video que o Gabriel fez, onde mostra o Clique do Mouse no console, este
  
 Mais ainda é especulação.
 
+
+
+Get-CimInstance Win32_Service -Filter "Name='wlansvc' or Name='nam' or Name='WcmSvc'" | Select Name, StartMode, DelayedAutoStart, State, ExitCode
+sc.exe qtriggerinfo wlansvc
+Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'; Level=1,2,3} -MaxEvents 40 | ? Message -match 'WLAN|Cisco|Network Access|wlansvc|NativeWiFi' | Select TimeCreated, Id, Message | fl
+
