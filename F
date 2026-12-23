@@ -335,3 +335,14 @@ Get-CimInstance Win32_Service -Filter "Name='wlansvc' or Name='nam' or Name='Wcm
 sc.exe qtriggerinfo wlansvc
 Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'; Level=1,2,3} -MaxEvents 40 | ? Message -match 'WLAN|Cisco|Network Access|wlansvc|NativeWiFi' | Select TimeCreated, Id, Message | fl
 
+
+
+
+-------
+
+
+$boot=(Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+"Boot: $boot"
+Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'; StartTime=$boot} |
+  ? Message -match 'WLAN|Network Access|Cisco|NativeWiFi|Geolocaliza' |
+  Sort TimeCreated | Select -First 30 TimeCreated, Id, Message | ft -wrap -auto
