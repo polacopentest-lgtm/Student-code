@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soma do Mercado</title>
+<style>
+  body { font: 18px system-ui, sans-serif; margin: 0 auto; max-width: 480px; padding: 16px; background: #fff; color: #14231b; }
+  header { position: sticky; top: 0; background: #ffe14d; padding: 16px; font-size: 2.2rem; font-weight: 800; }
+  input, button { font: inherit; padding: 12px; margin-top: 8px; box-sizing: border-box; border: 2px solid #14231b; border-radius: 6px; }
+  input { width: 100%; }
+  button { background: #14231b; color: #fff; }
+  .grande { width: 100%; }
+  li { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; }
+  ul { padding: 0; }
+  li button { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<header id="total">R$ 0,00</header>
+
+<button id="escanear" class="grande">Escanear produto</button>
+<div id="leitor"></div>
+
+<input id="nome" placeholder="Produto (opcional)">
+<input id="preco" type="number" step="0.01" inputmode="decimal" placeholder="Preço">
+<input id="qtd" type="number" min="1" step="1" value="1" aria-label="Quantidade">
+<button id="adicionar" class="grande">Adicionar</button>
+
+<ul id="lista"></ul>
+<button id="limpar">Limpar compra</button>
+
+<!-- Para o APK funcionar sem internet, baixe este arquivo e use o caminho local -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const reais = c => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+// 1. Dados: o que o app precisa lembrar
+const ler = (chave, padrao) => JSON.parse(localStorage.getItem(chave)) || padrao;
+const salvar = (chave, valor) => localStorage.setItem(chave, JSON.stringify(valor));
+let itens = ler("itens", []);
+let produtos = ler("produtos", {}); // código -> {nome, preco}
+let codigoAtual = null;
+let scanner = null;
+
+// 2. Tela: redesenha tudo a partir dos dados
+function desenhar() {
+  $("lista").innerHTML = "";
+  let total = 0;
+  itens.forEach((item, i) => {
+    total += item.preco * item.qtd;
+    const li = document.createElement("li");
+    const texto = document.createElement("span");
+    texto.textContent = `${item.qtd}x ${item.nome}: ${reais(item.preco * item.qtd)}`;
+    const remover = document.createElement("button");
+    remover.textContent = "Remover";
+    remover.onclick = () => { itens.splice(i, 1); desenhar(); };
+    li.append(texto, remover);
+    $("lista").append(li);
+  });
+  $("total").textContent = reais(total);
+  salvar("itens", itens);
+}
+
+// 3. Ações: o que acontece em cada clique
+$("adicionar").onclick = () => {
+  const preco = Math.round(Number($("preco").value) * 100);
+  const qtd = Math.floor(Number($("qtd").value));
+  if (preco <= 0 || qtd <= 0) return alert("Digite o preço e a quantidade.");
+  const nome = $("nome").value.trim() || "Item";
+  itens.push({ nome, preco, qtd });
+  if (codigoAtual) { produtos[codigoAtual] = { nome, preco }; salvar("produtos", produtos); }
+  codigoAtual = null;
+  $("nome").value = $("preco").value = "";
+  $("qtd").value = 1;
+  desenhar();
+};
+
+$("limpar").onclick = () => {
+  if (confirm("Apagar toda a compra?")) { itens = []; desenhar(); }
+};
+
+async function pararCamera() {
+  if (!scanner) return;
+  const atual = scanner;
+  scanner = null;
+  await atual.stop();
+  atual.clear();
+  $("escanear").textContent = "Escanear produto";
+}
+
+$("escanear").onclick = async () => {
+  if (scanner) return pararCamera();
+  try {
+    scanner = new Html5Qrcode("leitor");
+    $("escanear").textContent = "Fechar câmera";
+    await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 120 } }, codigo => {
+      if (!scanner) return;
+      codigoAtual = codigo;
+      const salvo = produtos[codigo];
+      $("nome").value = salvo ? salvo.nome : "";
+      $("preco").value = salvo ? (salvo.preco / 100).toFixed(2) : "";
+      pararCamera();
+      (salvo ? $("preco") : $("nome")).focus();
+    });
+  } catch (erro) {
+    scanner = null;
+    $("escanear").textContent = "Escanear produto";
+    alert("Não consegui abrir a câmera: " + erro);
+  }
+};
+
+desenhar();
+</script>
+</body>
+</html>
